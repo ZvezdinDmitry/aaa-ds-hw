@@ -21,8 +21,11 @@ async def do_reliable_request(url: str, observer: ResultsObserver) -> None:
 
     async with httpx.AsyncClient() as client:
         # YOUR CODE GOES HERE
-        response = await client.get(url)
-        response.raise_for_status()
+        status_code = -1
+        while status_code != 200:
+            response = await client.get(url, timeout=11)
+            status_code = response.status_code
+
         data = response.read()
 
         observer.observe(data)
